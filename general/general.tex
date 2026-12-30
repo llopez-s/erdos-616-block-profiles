@@ -1,0 +1,558 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,hmargin=24mm,vmargin=23.5mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{MidnightBlue}{RGB}{24,56,89}
+\usepackage[colorlinks=true,urlcolor=MidnightBlue,linkcolor=MidnightBlue,citecolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={A general bound for local transversals, Erdos 616},pdfauthor={OpenAI Codex, research directed by Lidia Lopez Sanz}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Transversales locales}}
+\fancyhead[R]{\footnotesize Erd\H{o}s problem 616}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Z}{\mathbb Z}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\B}{\mathcal B}
+\newcommand{\VV}{\operatorname{Var}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ab}[1]{\left|#1\right|}
+\newcommand{\pp}[1]{(#1)_+}
+\title{\vspace{-9mm}\large\textsc{Problema 616 de Erd\H{o}s}\\[5pt]
+\LARGE Una cota general para transversales locales}
+\author{\normalsize Investigación dirigida por Lidia López Sanz\\[-1pt]
+\small Matemáticas, manuscrito y código generados por OpenAI Codex (GPT-6)}
+\date{\small Diciembre de 2026 \enspace$\cdot$\enspace Resultado parcial para revisión externa}
+\begin{document}
+\maketitle
+\noindent\textbf{Teorema.} Sea $\mathcal F$ una familia de conjuntos de $r\ge3$ elementos. Si cada subfamilia no vacía cuya unión tiene a lo sumo $3r-3$ puntos posee un punto común, entonces
+
+\[
+ \tau(\mathcal F)\le\left\lceil\frac{1300r}{6501}\right\rceil .
+\]
+
+Aquí $\tau$ es el menor tamaño de un conjunto que corta a todos los miembros y $T(r)$ el máximo de $\tau$ entre las familias admisibles. En particular, para $r=13002$ la cota da $2600$ y el borrador del 29 de diciembre, citado a continuación, da $2601$. La \href{https://erdosproblemaday.com/report/616}{construcción clásica con redondeo} da $T(r)\ge1+\lfloor3r/16\rfloor$. La diferencia sigue siendo de orden lineal. La fórmula exacta continúa abierta. Este argumento se aplica a hipergrafos arbitrarios y es independiente del resultado para perfiles de bloques.
+
+La \href{https://erdosproblemaday.com/problem/616}{pregunta} procede del trabajo de \href{https://doi.org/10.1016/0097-3165(91)90074-Q}{Erd\H{o}s, Hajnal y Tuza}. El argumento continúa los de \href{https://itsdavis.com/solved-conjectures/results/erdos-616-local-transversals/}{Cinna Davis y colaboradores}, \href{https://github.com/Javilop/erdos-616-local-transversals}{Javi López}, \href{https://github.com/nanolabs-studio/erdos-616-series-and-bound}{Diego Roldan}, \href{https://github.com/mocca95/erdos-616-local-transversals}{Tony Montero Canete}, \href{https://github.com/osvo/erdos-616-adaptive-exclusions/blob/790892853f6f9a91509de9512ac6f86b430af9a3/improve616.tex}{Juan Camilo Osorio Oviedo, 28 de diciembre} y, en particular, \href{https://github.com/elcontemplador/erdos-616-two-supports/blob/4bf37b0969c364eca7a314bd4b02ae064a8c8ba2/PROOF.md}{elcontemplador, 29 de diciembre, revisión 4bf37b0}. Llamaremos O y D a las dos últimas notas. D propone $\lceil1600r/8001\rceil$ mediante la selección de dos soportes, la comparación de intercambios en dos direcciones y una exclusión adaptativa al final. Mantenemos buena parte de su notación para que las modificaciones se puedan comprobar.
+
+Los cambios principales son una minimización que penaliza la intersección triple, una comparación más ajustada cuando se recortan soportes, el uso de dos costes distintos para los dos objetivos de cada partición y la colocación de los puntos de relleno para disminuir uno de esos costes. Al construir cada terminación se designa de antemano qué meta recibe la cota menor. La comprobación numérica adjunta utiliza racionales. Todas las constantes decimales de la prueba son exactas.
+
+\noindent\textbf{Guía de la demostración.} Las secciones 1 a 3 pasan de una supuesta excepción a tres intersecciones grandes. En las secciones 4 y 5 se ajustan dos de ellas a tres bloques de tamaño $t$. El coste es una cota sobre cuántos puntos del conjunto que se desea construir pueden faltar en una intersección real, con una penalización en caso de recorte. La sección 6 elige las dos direcciones del intercambio. La sección 7 controla la diferencia entre el bloque que se obtiene y el que se buscaba. Con esas estimaciones, la sección 8 construye cuatro aristas sin punto común cuya unión es demasiado pequeña.
+
+\section{Normalización y herramientas}
+
+Supongamos $\tau>t$ con $t$ entero positivo y $r\le(5+1/1300)t$. Basta trabajar con una subfamilia finita que mantenga $\tau>t$. En efecto, elíjase una arista y, para cada elección de un punto suyo, una arista disjunta de lo elegido. Repítase hasta que haya una arista disjunta en cada rama de longitud $t$. El árbol es finito y ningún transversal de a lo sumo $t$ puntos puede cubrir sus aristas. Por tanto cualquier conjunto de a lo sumo $t$ puntos puede evitarse mediante una arista.
+
+El exceso de una lista de $k$ aristas es $kr$ menos el tamaño de su unión. Si la intersección es vacía, el exceso es a lo sumo $(k-3)r+2$. Dos aristas se cortan, y tres también, pues tres con intersección vacía tendrían tres intersecciones por pares no vacías y disjuntas, lo que daría exceso al menos tres. Toda intersección de dos aristas es así un transversal.
+
+Sea $m>t$ el mínimo de los tamaños de las intersecciones por pares. Para $j=\lceil m/t\rceil$, cubramos una intersección mínima de $A,B$ por $j$ conjuntos de $t$ puntos contenidos en ella. Por cada uno tomemos una arista que lo evita. Cada nueva arista se superpone con $A\cup B$ en al menos $2m-(m-t)=m+t$ puntos y la intersección de toda la lista es vacía. Luego
+\[
+ 0<(j-1)r-(j+1)m-jt+3.
+\]
+Si $j\ge3$, sustituir $r\le(11t+1)/2$ y $m\ge(j-1)t+1$ da como máximo $-(j-3)(j-3/2)t+(3-j)/2\le0$. Así $j=2$ y $3m+2t\le r+2$. Escribimos
+\[
+ m=t+s,\quad  r+2=5t+3s+\Delta,\quad u=s+\Delta .
+\]
+Se tiene $s\ge1,\ \Delta\ge0,\ t\ge1300u$, ya que $u=r-5t+2-2s\le r-5t$.
+
+Usaremos $u_*=r-5t=3s+\Delta-2$, así que $t\ge1300u_*\ge1300u$. Si $u=1$, entonces $r=5t+1$ y $t\ge1300$. Este caso ya está excluido por el \href{https://erdosproblemaday.com/submission/uk2ps5}{resultado de Roldan comprobado en Lean para todo $t\ge7$}. De aquí en adelante $u\ge2$.
+
+En lo sucesivo $+$ entre conjuntos indica unión disjunta. Las dos desigualdades que siguen también son válidas bajo la sola condición $r\le(11t+1)/2$ empleada para deducir $j=2$, junto con $\tau>t$ y la condición local. Si $|A\cap B\cap C|\le t$, podemos cubrir esta parte común con un conjunto de $t$ puntos de $B\cap C$. Una arista que lo evita añade al exceso al menos $2m-|B\cap C|+t$. Contando las aristas en el orden $B,C,A$ y luego la arista elegida, queda
+\[
+ |A\cap(B\cup C)|\le 2t+s+\Delta . \tag{1}
+\]
+Por tanto, si $R^*$ es la intersección de dos aristas y $|R^*|\le 2t+\Delta$, cualquier arista $H$ satisface
+\[
+ |R^*\setminus H|\le t+\Delta . \tag{2}
+\]
+Si $|R^*\cap H|\le t$, se aplica (1) a una de las dos aristas originales y se usa que corta a $H$ en al menos $m$ puntos. En el caso restante basta la cota sobre $|R^*|$.
+
+Para $P=B\cap C$ de tamaño $m+x$, $0\le x\le2\Delta$, designamos a lo sumo $3u$ puntos de $P$ que queremos evitar. En el resto empaquetamos conjuntos disjuntos de tamaño $s+x$ hasta que no quepa otro. Por cada conjunto tomamos una arista $E$ que evita su complemento en $P$. La lista tiene $N\ge(t-3u)/(s+x)\ge648.5$ entradas, por lo que hay al menos 649 aristas distintas, pues cada una corta a $P$ y sus trazas en $P$ son disjuntas.
+
+Pongamos $V=B\cup C$, $l_E=s+x-|E\cap P|$ y $\lambda_E=l_E+|E\cap B|+|E\cap C|-2m$. Por conteo y por el límite sobre el exceso de $B,C,E,F$ para dos entradas distintas se obtiene
+\[
+\begin{aligned}
+ |E\cap V|&=2t+s-x+\lambda_E,\\
+ |E\cap(V\setminus P)|&=2t-2x+\lambda_E+l_E,\\
+ |(E\cap F)\setminus V|&\le\Delta+x-\lambda_E-\lambda_F,\\
+ |E\cap F|&\le2t+\Delta-x .
+\end{aligned} \tag{3}
+\]
+Para la última línea se utiliza la media de los tamaños de las dos trazas en $V\setminus P$ y $l_E\le\lambda_E$. Si todas las entradas cumplen $\lambda_E\ge b$, dos extracciones independientes con reposición verifican
+\[
+ \mathbb E |(E\cap F)\setminus V|
+ \le v(x)-1.99 b,\quad
+ v(x)=\Delta+3.01s+4.01 x . \tag{4}
+\]
+En efecto, descontada la contribución $2(1-1/N)b$ de las entradas distintas, queda a lo sumo $\Delta+x+(3t+2s)/N$, y $(3t+2s)/(t-3u)<3.01$. El miembro izquierdo es la suma de los cuadrados de las probabilidades de pertenencia fuera de $V$. En el exterior común de dos listas, el solapamiento medio de extracciones independientes se acota por la media de sus segundos momentos.
+
+
+\section{Comparación de soportes}
+
+Para una meta $S$ de $2t$ puntos se usa como soporte una intersección $R^*=E\cap F$ de tamaño a lo sumo $2t+\Delta$. Escribimos
+\[
+ a=(2t-|R^*|)_+,\quad \eta=(|R^*|-2t)_+,\quad
+ j=|S\setminus R^*|,\quad \epsilon={\bf1}_{\eta>0}.
+\]
+Si $\eta>0$, exigimos siete testigos distintos entre sí y de $E$ (uno puede ser $F$). Cada testigo $M$ omite a lo sumo $2\Delta$ puntos de $R^*$ y corta a cada una de $E,F$ distinta de él en a lo sumo $2t+\Delta$ puntos. Dos testigos se cortan en a lo sumo $5\Delta$ puntos fuera de cualquier recorte de $R^*$ a $2t$ puntos. El coste es $j+4\epsilon\Delta$. Por (2) toda arista $H$ cumple
+\[
+ |H\cap S|\ge t-j-\Delta .\tag{5}
+\]
+Se admiten puntos de relleno exteriores a la familia.
+
+Si $E,F$ son entradas distintas de una lista de (3), $|E\cap F|>2t$ y $E$ tiene al menos siete vecinos de esa lista que lo cortan en más de $2t$ puntos, estos vecinos sirven de testigos. Por (3) cada vecino $M$ omite en $E\cap(V\setminus P)$ a lo sumo $\Delta-x+l_E-\lambda_M$ puntos. La parte de $R^*$ fuera de $V$ cuesta como máximo $\Delta+x-\lambda_E-\lambda_F$ y no hay parte común en $P$. Por ello cada testigo omite a lo sumo $2\Delta$ puntos y dos testigos comparten al menos $2t-4\Delta$ dentro de cualquier recorte. La cota de (3) da las otras condiciones.
+
+\noindent\textbf{Lema de comparación.} Dos metas con costes $b,b'$ tienen intersección de tamaño al menos
+\[
+ t-b-b'-e,\qquad e=2s+3\Delta-2 . \tag{6}
+\]
+
+Sean $R^*=E\cap F$ y $U^*=G\cap J$ los dos soportes. Se ponen primas a los parámetros del segundo. Sea $d=t-|R^*\cap U^*|$. Al pasar de los soportes a las metas se pierden a lo sumo $j-a+\eta+j'-a'+\eta'$ puntos. Podemos suponer $d>0$.
+
+Como en O, llamamos baja a una arista definitoria que corta al soporte opuesto en a lo sumo $t$ puntos. Si $E$ es baja, (1) en $G$ da $|(E\cap G)\setminus U^*|\le a'+s+\Delta$. Si también $G$ es baja, la cota recíproca y $|E\cap G|\ge m$ dan $d\le a+a'+s+2\Delta\le a+a'+e$, pues $u\ge2$. Si $G$ es alta, sus más de $t$ puntos en $R^*$ dan directamente $d\le a'+s+\Delta-1$. Lo mismo vale permutando las aristas.
+
+Supongamos altas las cuatro. Si un testigo $M$ de $R^*$ es bajo respecto de $U^*$, $G$ tiene más de $t-2\Delta$ puntos de $M$ dentro de $R^*$, de los que a lo sumo $a'+s+\Delta$ están fuera de $U^*$ por (1) en $G$. Sale $d\le a'+s+3\Delta-1\le a'+e$. Se procede igual con el otro soporte. Supongamos, pues, altos todos los testigos.
+
+Sea $R$ el resultado de recortar $R^*$ a $2t$ si hiciera falta, reteniendo $R^*\cap U^*$. Una arista $D_0$ evita un conjunto de $t$ puntos de $R$ que contiene esta intersección. Hay sitio porque $R^*$ es transversal. Por (2),
+\[
+ |U^*\setminus(R^*\cup D_0)|\le d+\Delta .
+\]
+Si $|R^*\cap D_0|\le t$, cada una de $E,F$ encuentra a $D_0$ fuera de $R^*$ en a lo sumo $a+s+\Delta$ puntos por (1). Sus contribuciones en $U^*\setminus R^*$ son disjuntas y cada una tiene al menos $d+1$ puntos. Así $2(d+1-a-s-\Delta)\le d+\Delta$ y $d\le2a+e$.
+
+Si $|R^*\cap D_0|=t+v$ con $v>0$, forzosamente $\eta>0$. Elegimos $D'_0$ evitando $t$ puntos de $R^*\cap D_0$ que incluyen $R\cap D_0$. En particular las trazas en $R$ son disjuntas y tienen al menos $t-\Delta$ puntos cada una. Al menos dos testigos $M$ satisfacen $|M\cap D_0\cap D'_0|\le t$, pues seis fallos ocuparían fuera de $R$ en $D_0$ al menos $6(t+1)-75\Delta>r$ puntos. Para uno de ellos, (1) en $D_0$ y los al menos $t-3\Delta$ puntos de $M\cap D_0$ en $R$ dan $|D_0\cap D'_0|\le t+s+4\Delta$. En consecuencia una de $E,F$, digamos $A$, cumple $|A\cap D_0\cap D'_0|\le t$, pues la suma de las dos trazas triples es a lo sumo $|D_0\cap D'_0|+v<2t$.
+
+Escogemos un testigo bueno $M$ distinto de $A$. Dentro de $R^*$, la unión de $D_0,D'_0$ ocupa al menos $2t+v-\Delta$ puntos, sumando la traza de $D_0$ en $R^*$ y la de $D'_0$ en $R$. Por (1) en $A,M$ respectivamente,
+\[
+ |(A\cap D_0)\setminus R^*|\le s+2\Delta-v,\qquad
+ |(M\cap D_0)\setminus R^*|\le s+4\Delta-v .
+\]
+Además $A,M$ se cortan en a lo sumo $3\Delta-\eta$ puntos fuera de $R^*$, pues su intersección tiene tamaño a lo sumo $2t+\Delta$ y dentro ya hay al menos $2t+\eta-2\Delta$. Cada uno contiene al menos $d+1$ puntos de $U^*\setminus R^*$. De ahí
+\[
+ 2(d+1)\le 2s+6\Delta-2v+d+\Delta+3\Delta-\eta,\qquad
+ d\le e+7\Delta-\eta .
+\]
+Promediando la cota obtenida desde cada lado sale
+\[
+ d\le a+a'+e+\tfrac12\big(7(\epsilon+\epsilon')\Delta-\eta-\eta'\big).
+\]
+Tras pasar a las metas se obtiene (6) porque $\eta\le\epsilon\Delta$. Los casos en que hubo una cota directa por una arista baja ya satisfacen la conclusión.
+
+\section{Selección de la terna y de las intersecciones}
+
+Para una terna $A_1,A_2,A_3$ y $\{i,j,k\}=\{1,2,3\}$ definimos
+\[
+ x_i=|A_j\cap A_k|-m,\quad p=\sum x_i,\quad q=|A_1\cap A_2\cap A_3|,\quad
+ \theta=(q-s)_+ .
+\]
+Escogemos una terna que minimice $p+\theta$ entre las que tienen $\theta\le p$. El mínimo es a lo sumo $\Delta/2$. Basta empezar con dos aristas cuya intersección tenga tamaño $m$ y completar con una entrada de su lista que cumpla $\lambda_E\le\Delta/2$, garantizada por (3). Entonces $\theta=0$.
+
+Para cada $i$ formamos una lista sobre $A_j,A_k$ que evita la parte común de la terna. El tamaño de esta parte es a lo sumo $s+\theta\le u$. Al reemplazar $A_i$ por una entrada $E$ de la lista, se obtiene $\theta'\le x_i\le p'$ y $p'\le x_i+\lambda_E$. Por minimalidad, toda entrada de esa lista satisface
+\[
+ \lambda_E\ge b_i=(p+\theta-2x_i)_+,\qquad
+ L=\sum_i b_i\ge p+3\theta,\qquad b_i+b_j\ge2(\theta+x_k).
+ \tag{7}
+\]
+El término adicional de (7) se usará en el momento exterior y en el recuento de puntos comunes.
+
+Sea $U=\bigcup A_i$, $w=\Delta+q-p\le u$. Fuera de la parte común, $U$ se divide en las regiones
+\[
+ G_i=((A_j\cap A_k)\setminus A_i)+(A_i\setminus(A_j\cup A_k)).
+\]
+Para una entrada aleatoria uniforme $D_i$ de la lista $i$ tenemos $|D_i\cap U|\le2t+w$ por el exceso de la terna con $D_i$. Usando (3) y (4),
+\[
+ d_i=\mathbb E|D_i\cap G_i|\le w+2x_i-b_i,\qquad
+ v_i=v(x_i)-1.99b_i
+\]
+acotan respectivamente la masa en $G_i$ y el segundo momento en el exterior de $U$. Denotemos $D_0=\sum d_i$, $V_0=\sum v_i$. Si $f_i$ es la función de probabilidades de pertenencia de $D_i$, las extracciones de listas diferentes dan
+\[
+ \sum_{G_k} f_i f_j\ge t-B_{ij},\qquad B_{ij}=d_i+d_j+(v_i+v_j)/2-s .
+ \tag{8}
+\]
+Se deducen las posibles coincidencias en $G_i,G_j$ y fuera de $U$ de la intersección mínima $m$.
+
+En cada lista elegimos dos entradas distintas que minimicen la deficiencia $a_i=(2t-|R_i^*|)_+$ de su intersección. Se exige que si $|R_i^*|>2t$, la primera entrada tenga al menos siete vecinos que la corten en más de $2t$ puntos. Esta es la selección de D. Sea $A_\Sigma=a_1+a_2+a_3$ y sea $z$ el número de deficiencias nulas. Se tiene
+\[
+ A_\Sigma\le
+ \begin{cases}
+  15.1\Delta+24.2s,&z=0,\\
+  16.11\Delta+24.2s,&z=1,\\
+  17.2\Delta+24.2s,&z\ge2.
+ \end{cases} \tag{9}
+\]
+
+En efecto, para copias independientes $D_i'$ se tiene
+\[
+ \sum_i\mathbb E|D_i\cap D_i'|\ge 6m-4D_0-V_0.
+\]
+Para verlo, usamos en (8) los momentos exteriores reales y sumamos $f_i^2+f_j^2\ge2f_i f_j$ en cada $G_k$. Al añadir luego los momentos exteriores solo se resta una copia de su suma.
+
+Contemos la diferencia con signo $2t-|D_i\cap D_i'|$, reemplazada por cero en las repeticiones. La corrección es $(r-2t)/N_i\le3.01(s+x_i)$ porque $(3t+3u)/(t-3u)\le3.01$. La suma de las tres esperanzas corregidas es a lo sumo
+\[
+\begin{aligned}
+ -6s+4D_0+V_0+3.01(3s+p)
+ &\le3\Delta+12w+12.06s+15.02p-5.99L\\
+ &\le15\Delta+24.06s .
+\end{aligned}
+\]
+La última desigualdad usa $w\le\Delta+s+\theta-p$ y (7). Aquí $N_i\ge1297$ porque $x_i\le\Delta/2$. La probabilidad de una repetición o de una elección descartada es a lo sumo $7/1297$. Una elección descartada y distinta aporta al menos $-\Delta$ por (3), al igual que una válida con $a_i=0$. En las otras elecciones válidas la diferencia es al menos $a_i$. Por tanto
+\[
+ (1-7/1297) A_\Sigma\le (15+z+18/1297)\Delta+24.06s .
+\]
+Esto prueba (9), usando directamente $A_\Sigma=0$ si $z=3$.
+
+Recortamos cada $R_i^*$ que supere $2t$ hasta un conjunto $R_i$ de $2t$ puntos, conservando las demás intersecciones sin cambios. Sean $\epsilon_i$ los indicadores de recorte. Para dos de estas intersecciones la comparación (6), tras completar cada una con puntos nuevos y disjuntos, da
+\[
+ t-|R_i\cap R_j|\le a_i+a_j+e+4(\epsilon_i+\epsilon_j)\Delta .\tag{10}
+\]
+Por (3), la parte de $R_i$ en $G_i$ y la exterior a $U$ suman a lo sumo $\Delta+x_i-2b_i$, pues no hay coincidencias en $A_j\cap A_k$. Se sigue
+\[
+ |R_1\cap R_2\cap R_3|\le3\Delta+p-2L\le3\Delta .
+\]
+Para cualquier entrada $D$ de la lista 3 tenemos
+\[
+ |D\cap R_1\cap R_2|\le
+ 2\Delta+x_1+x_2-2b_1-2b_2+w+2x_3-b_3
+ \le3\Delta+s .\tag{11}
+\]
+Para la última usamos $x_3+\theta\le (b_1+b_2)/2$. Todo lo dicho es válido tras cualquier permutación de las listas.
+
+\section{Dos metas y sus puntos de relleno}
+
+Ordenemos las deficiencias. Usaremos la primera lista y otra de las dos, por ahora renombrada como segunda. Ponemos
+\[
+ B=a_1+a_2,\qquad c=|R_1\cap R_2|,\qquad d=(t-c)_+.
+\]
+Fijamos $E_i$ como la primera de las dos entradas que definen $R_i^*$. Para construir conjuntos disjuntos $X,Y,Z$ de $t$ puntos se permite añadir puntos nuevos, ajenos a todas las aristas. Con $S_1=X+Y,\ S_2=X+Z,\ K=X+Y+Z$, podemos conseguir
+\[
+\begin{aligned}
+ j_i&=|S_i\setminus R_i|,\qquad j_1=a_1,\qquad
+ J=j_1+j_2=
+ \begin{cases}
+ B+c-t,&c\ge t,\\
+ \max(B,d),&c<t,
+ \end{cases}\\
+ \omega_i&=\#\{\text{puntos de }S_i\setminus E_i\text{ que no son nuevos}\}\le\Delta .
+\end{aligned} \tag{12}
+\]
+En particular $|S_i\setminus R_i^*|\le j_i$, incluso si el recorte suprimió puntos de $S_i$.
+
+Si $c\ge t$, tomamos $X$ dentro de la parte común, colocamos $R_1\setminus X$ entero en $Y$ y $R_2\setminus R_1$ en $Z$. Rellenamos con puntos nuevos. Si $c<t$, incluimos la intersección en $X$. Las partes exclusivas tienen tamaños $t+d-a_i$. De las $d$ plazas restantes de $X$ usamos primero $(d-a_1)_+$ para el sobrante de la primera y tantas como sea posible para el sobrante $(d-a_2)_+$ de la segunda. El resto de cada parte exclusiva, hasta $t$ puntos, pasa a su bloque correspondiente. Las plazas libres se completan con puntos nuevos. La primera intersección se conserva completa y la segunda pierde exactamente $(d-B)_+$ puntos.
+
+Al pasar los sobrantes de $R_i$ a $X$ damos prioridad a los puntos que están en $E_j$, con $j\ne i$. Hay al menos $d-a_i-\Delta$ de estos en $R_i\setminus R_j$ por (2). Así se obtiene la condición sobre $\omega_j$. En ambos casos los únicos puntos de $K\setminus U$ que pueden aparecer en aristas son de $R_1\cup R_2$ y suman a lo sumo $2.5\Delta$ por (3).
+
+Por (10), (11) y la cota de la intersección triple obtenemos
+\[
+\begin{aligned}
+ J&\le A_\Sigma+e+3\Delta &&(z=0\ \text{o}\ (z=1,\ c\ge t)),\\
+ J&\le B+e+4\Delta &&(z=1,\ c<t),\\
+ J&\le A_\Sigma+e+11\Delta &&(z\ge2,\ \text{se toman las dos primeras}),\\
+ |(Y+Z)\setminus D|&\le L_3:= J+d+8\Delta+2s &&(D\ \text{de la lista 3}).
+\end{aligned} \tag{13}
+\]
+En la primera línea si $c\ge t$ usamos $c\le |R_2|-|R_2\cap R_3|+3\Delta\le t+a_3+e+3\Delta$, pues las listas 2 y 3 no se recortan. Si $c<t$, se aplica (10) directamente y se tiene además $J\le B+e$ para $z=0$. Para la última línea, $D$ ocupa al menos $t-j_i-\Delta$ puntos de $R_i\cap S_i$. Los dos recuentos en $X$ suman a lo sumo $2(3\Delta+s)+d$, pues solo $d$ puntos de $X$ no son comunes, y cada uno de estos pertenece a lo sumo a una de las dos intersecciones.
+
+\section{Completar una partición con dos costes}
+
+Llamaremos bloques a los conjuntos de $t$ puntos. Para $i=1,2$ sea
+\[
+\begin{aligned}
+ C_i &=j_i+4a_i+\lfloor 12.04\Delta+6.04s\rfloor &&(a_i>0),\\
+ C_i &=j_i+\lfloor 18.06\Delta+6.04s\rfloor &&(a_i=0),\\
+ c_i &= C_i-(a_i-\Delta)_+ .
+\end{aligned} \tag{14}
+\]
+
+\noindent\textbf{Lema de partición.} Para cualquier partición $S_i=P+Q$ en bloques hay un bloque $L$ disjunto de $S_i$ tal que $P+L,Q+L$ admiten soportes de costes a lo sumo $C_i$. Se puede designar de antemano una de las dos metas cuyo coste será a lo sumo $c_i$. Si $P\subseteq R_i$, ambas metas pueden tener coste a lo sumo $c_i$ y existe una arista $H$ que evita $P$, contiene $L$ y satisface $|H\cap S_i|\ge t-j_i-\Delta$.
+
+\noindent\textbf{Elecciones iniciales.} Seguimos la exclusión adaptativa de D. Omitimos subíndices y ponemos $R^*=E\cap F$, $|R|=2t-a$, $|R^*|=2t-a+\eta$. Tomemos un bloque $T$ en $R$ que contenga $P\cap R$, rellenando primero desde $R\setminus S$ y luego desde $Q$. Sea $H$ una arista que evita $T$. Se tiene
+\[
+ |R\cap H|=t-a-\ell,\qquad 0\le\ell\le\Delta
+\]
+por (2). En particular $H$ satisface la cota en $S$. Elegiremos $A\in\{E,F\}$ y otra arista $H'$ de manera que $H\cap H'\cap R=\varnothing$. Sean
+\[
+\begin{aligned}
+ \alpha&=|A\cap H|-m,\quad\beta=|A\cap H'|-m,\quad
+ \gamma=|H\cap H'|-m,\\
+ \delta&=|A\cap H\cap H'|-s,\qquad
+ g=|R^*\setminus(H\cup H')|.
+\end{aligned}
+\]
+
+\begin{itemize}
+\item Si $|R^*\cap H|\le t$, ponemos $A=E$ y hacemos que $H'$ evite un bloque de $A\cap H$ que contenga $R^*\cap H$. Tenemos $\alpha\le\Delta$ por (1) en $A$ con su pareja y $H$, $\delta\le\alpha$ y $g\le a+\ell+\Delta$ por (2). Pondremos $\ell_0=\ell$.
+\item Si $|R^*\cap H|=t+v$ con $v>0$, entonces $a=0$. Tomamos $H'$ evitando un bloque de $R^*\cap H$ que incluya $R\cap H$. Ponemos $\ell_0=0$. La traza de $H'$ en $R^*$ tiene al menos $t+\eta-\Delta$ puntos por (2) y comparte a lo sumo $v$ puntos con la de $H$. Por ello $g\le\Delta$. Por el argumento de la sección 2 con $D_0=H,D'_0=H'$ existe una de las dos aristas $A$ con $|A\cap H\cap H'|\le t$. Usando (1) en ella y descontando la parte de $H'$ en $R$ obtenemos $\alpha\le2\Delta$. De nuevo $\delta\le\alpha$.
+
+\end{itemize}
+En ambos casos (1) en $A,H$ respectivamente da
+\[
+ \alpha+\beta,\ \alpha+\gamma\le\delta+\Delta,
+ \qquad \beta,\gamma\le\Delta .
+\]
+Si $a>0$, estamos en el primer caso, $R=R^*$ y además
+\[
+ \alpha+\ell\le\Delta,\qquad g\le a+\ell+\Delta-\beta .\tag{15}
+\]
+La primera desigualdad sale de (1) en $A$ con su pareja y $H$. Análogamente $|H'\cap R|\ge t-a+\beta-\Delta$ si $|H'\cap R|\le t$, y si es mayor la desigualdad es inmediata. Las trazas en $R$ son disjuntas.
+
+\noindent\textbf{Pérdidas de cada mitad.} Sea $L_0=(H\cap H')\setminus A$ de tamaño $t+\gamma-\delta$. Tomemos $L\subseteq H\setminus S$ de tamaño $t$ conservando tantos puntos de $L_0$ como sea posible. Hay espacio pues $r-2t\ge t$. Escribamos $h_P=|P\setminus R|$, $h_Q=|Q\setminus R|$. Se tienen
+\[
+\begin{aligned}
+ |L_0\setminus(P+L)|&\le h_Q+(\gamma-\delta)_+,
+ & |(R^*\cap H')\setminus P|&\le h_P+\eta+\ell_0,\\
+ |L_0\setminus(Q+L)|&\le h_P+(\gamma-\delta)_+,
+ & |(R^*\cap H)\setminus Q|&\le (j-a-h_P)_++\eta .
+\end{aligned}\tag{16}
+\]
+En la izquierda se usa $L_0\cap R=\varnothing$. En la primera cota de la derecha, en el primer caso $H'$ puede ocupar a lo sumo $\ell$ puntos de $R\setminus T$ y en el segundo evita un bloque de $R^*\setminus T$, dejando solo $\eta$ lugares. La segunda cota de la derecha se debe a que $T$ usa $\min(h_P,j-a)$ de los $j-a$ puntos de $R\setminus S$, además de contener $P\cap R$.
+
+Para $a>0$ tenemos $A=E$. Entonces, en la columna izquierda, $h_Q,h_P$ pueden sustituirse por $\min(h_Q,\omega)$ y $\min(h_P,\omega)$, respectivamente, pues $L_0$ está fuera de $E$ y no contiene puntos nuevos. En cada fila el término que depende del relleno, aparte de $\eta,\ell_0,(\gamma-\delta)_+$, es como máximo $j$ y en la segunda fila es a lo sumo
+\[
+ (j-a-h_P)_++\min(h_P,\omega)\le\max(j-a,\omega)\le j-(a-\Delta)_+ .
+\]
+Esta última cota vale también en la primera fila cuando $P\subseteq R$, porque $h_P=0$ y $\omega\le\Delta$. Por tanto se orienta la partición de manera que la meta cuyo coste queremos reducir sea $Q+L$, salvo en el caso $P\subseteq R$ en el que se puede reducir el de ambas. Cuando $a=0$, los dos costes coinciden.
+
+\noindent\textbf{Dos listas para completar la partición.} Construimos listas sobre $A,H$ y $A,H'$, evitando en ambas la parte común de las tres aristas, de tamaño $s+\delta\le3u$. Para las metas $P+L,Q+L$ proponemos, respectivamente, las intersecciones $M\cap H'$ y $N\cap H$, con $M,N$ tomados de las listas.
+
+Si en una de las dos propuestas a lo sumo siete entradas superan los $2t$ puntos, las quitamos antes de tomar las esperanzas. Si hay más, mantenemos esa lista íntegra. En cualquiera de los casos, por el mismo recuento que en (4), para una lista sobre una intersección de tamaño $m+x$, $x\le2\Delta$, el segundo momento en el exterior de las dos aristas definitorias queda acotado por
+\[
+ \Delta+x+3.04(s+x).
+\]
+En efecto, la lista reducida tiene al menos $(t-3u)/(s+x)-7$ entradas y
+\[
+ \frac{3t+2s}{t-3u-7(s+x)}
+ \le \frac{3t+2s}{t-17u+7s}\le3.04.
+\]
+
+Sean $M,N$ extracciones independientes de las listas resultantes y $U'=A\cup H\cup H'$. El exceso de las cuatro aristas acota $|M\cap U'|,|N\cap U'|$ por $2t+s+\delta+\Delta-\alpha-\beta-\gamma$. Para estimar $|M\cap N|$ fuera de $L_0$ contamos las siguientes partes.
+
+\begin{enumerate}
+\item En $A\cap(H\cup H')$ se usan a lo sumo $2s+\alpha+\beta$ puntos. La parte de $M$ privada de $H'$ en $U'$ es a lo sumo $\delta+\Delta-\beta-\gamma-\lambda_M$, pues se resta $|M\cap(A\cup H)|$ según (3). Se procede igual con $N$ en la parte privada de $H$. La suma de los tres límites es $2(s+\delta+\Delta-\gamma)-\lambda_M-\lambda_N$.
+\item En la parte de $A$ privada en $U'$ basta $s+\lambda_M+a-\eta+\Delta+g$ por $|A\cap M|\le m+\lambda_M$, $|R^*\cap M|\ge t-a+\eta-\Delta$ y la definición de $g$.
+\item Fuera de $U'$ el coste medio es a lo sumo $\Delta+3.04s+2.02(\alpha+\beta)$ por el segundo momento.
+
+\end{enumerate}
+De $|M\cap N|\ge t+s$ sale para $V=M,N$
+\[
+ t-\mathbb E|V\cap L_0|\le a-\eta+g+5.04s+4\Delta+2(\delta-\gamma)+2.02(\alpha+\beta).
+\]
+Además
+\[
+ |M\cap R^*\cap H'|\ge t-a+\eta-\Delta-(s+\alpha)-g
+\]
+por (2) y la exclusión en $A\cap H$. Para $N\cap R^*\cap H$ sustituimos $\alpha$ por $\beta$. La parte así contada es disjunta de $L_0$. Usando (16), la falta media en cada meta queda acotada por
+\[
+ j'+2a-\eta+2g+6.04s+5\Delta+\ell_0+
+ \max(\alpha,\beta)+2.02(\alpha+\beta)+2\delta_+ .\tag{17}
+\]
+Aquí $j'=j$ salvo en las filas de coste reducido, donde usamos $j'=j-(a-\Delta)_+$. Se ha aplicado $2(\delta-\gamma)+(\gamma-\delta)_+\le2\delta_+$.
+
+Para $a>0$ aplicamos (15). Al quitar $j'+4a+6.04s$ en (17) queda a lo sumo
+\[
+ 7\Delta+3\ell+\max(\alpha,\beta)+4.02\alpha+0.02\beta\le12.04\Delta .
+\]
+Para $a=0$ el caso bajo da como máximo $j+6.04s+17.04\Delta$ usando $g\le2\Delta$ y $\alpha\le\Delta$. En el caso alto vale $-\eta+2g+2\delta_+\le5\Delta$. En efecto, si $|H'\cap R^*|\ge t$, la unión de las dos trazas en $R^*$ tiene al menos $2t$ puntos, por lo que $g\le\eta$ y usamos $\delta\le\alpha\le2\Delta$. Si $|H'\cap R^*|<t$, por (1) en $A$ con su pareja y $H'$ se tiene $|H'\cap R^*|\ge t+\eta+\beta-\Delta$. Al quitar los puntos recortados queda $|H'\cap R|\ge t+\beta-\Delta$. Estos puntos no están en $H$, luego $s+\delta\le |A\cap H'|-|H'\cap R|\le s+\Delta$, y basta $g\le\Delta$. Sustituyendo en (17) con $\ell_0=0$ y $\alpha\le2\Delta$ resulta $j+6.04s+18.06\Delta$. Así, cuando se eliminaron todas las intersecciones grandes, una de las restantes cumple (14) por integridad.
+
+\noindent\textbf{Si hay al menos ocho grandes.} Para la primera meta ponemos $B_0=H'\cap(A\cup H)$, cuyo tamaño es $2t+s+\beta+\gamma-\delta$. Cada entrada $M$ usa a lo sumo $\delta+\Delta-\beta-\gamma$ puntos de $H'$ fuera de $B_0$. Por ello cada entrada grande omite a lo sumo $s+\Delta$ puntos de $B_0$. Para la segunda meta se intercambian $H,H'$ y $\alpha,\beta$. La falta de la meta en $B_0$ es a lo sumo $j'+a+6\Delta$. Basta contar $L_0$ y la traza correspondiente en $R$, que tienen al menos $t-2\Delta$ y $t-a-\Delta$ puntos, y usar (16), con $\eta,\ell_0,(\gamma-\delta)_+\le\Delta$. Se toman dos entradas grandes que se corten en a lo sumo $2t$ puntos si las hay. En caso contrario cualesquiera dos sirven con los testigos de la sección 2. El coste es a lo sumo
+\[
+ j'+a+6\Delta+2(s+\Delta)+4\Delta,
+\]
+suficiente en (14). Cuando $P\subseteq R$ se tiene $T=P$, así que $H$ es la arista prometida.
+
+\section{Elección de las dos direcciones}
+
+Definimos
+\[
+ \rho=c_1+c_2+e,\quad R_0=C_1+C_2+e,\quad
+ b_\circ=j_1+4\epsilon_1\Delta,\qquad
+ \mathcal B=6\rho+2R_0+2b_\circ+e+1 .
+\]
+Se pueden elegir las listas de la sección 4 de forma que
+\[
+ \mathcal B<650u_* .\tag{18}
+\]
+También se tendrá $B\le0.6 A_\Sigma$ cuando $z=1$. En los cálculos de esta sección se vuelve momentáneamente al orden original $a_1\le a_2\le a_3$, de modo que la pareja por escoger es $1,2$ o $1,3$.
+
+\noindent\textbf{Caso $z=0$.} Para cualquier pareja considerada,
+\[
+ \mathcal B\le 26B+8J+2a_1+204.64\Delta+96.64s+9e+1.
+\]
+Basta acotar $26B+8J+2a_1$. Si $|R_1\cap R_2|\le t+e$, elegimos $1,2$, y por (10), (12) esto da a lo sumo $35(2A_\Sigma/3)+8e$.
+
+En el caso contrario $|R_1\cap R_3|\le t+e$, pues entre ambas intersecciones en $R_1$ suman a lo sumo $2t+3\Delta\le2t+2e$. Comparamos las dos parejas.
+
+\begin{itemize}
+\item Para $1,2$ la expresión es a lo sumo $35A_\Sigma-27a_3+24\Delta+8e$ por (13) y $2a_1\le B$.
+\item Para $1,3$ basta $36a_1+34a_3+8e\le18A_\Sigma+16a_3+8e$, ya que $J\le a_1+a_3+e$.
+
+\end{itemize}
+Tomamos la mejor, cuyo valor es a lo sumo la media ponderada con pesos $16/43,27/43$. Así la expresión queda acotada en todos los casos por $24.33A_\Sigma+8.94\Delta+8e$. Por tanto
+\[
+\begin{aligned}
+ \mathcal B&\le24.33A_\Sigma+213.58\Delta+96.64s+17e+1\\
+ &\le633\Delta+720s-33 .
+\end{aligned}
+\]
+Esto da (18) si $s\ge2$ o si $s=1,\Delta\ge3$. Para $s=1,\Delta=2$ usamos $A_\Sigma\le54$ en la primera línea, que da menos de 1950. Para $s=\Delta=1$ tenemos $A_\Sigma\le39$ y $e=3$. En el caso de elección directa basta $35\cdot26+24=934$. Si se comparan las dos parejas, para $a_3\le15$ el segundo límite es a lo sumo $18\cdot39+16\cdot15+24=966$. Para $a_3=16$ usamos $a_1\le11$, que da $36\cdot11+34\cdot16+24=964$. Para $a_3\ge17$ el primer límite es a lo sumo $35\cdot39-27\cdot17+24+24=954$. Con los enteros de (14) obtenemos en todos los casos
+\[
+ \mathcal B\le966+12\cdot19+4\cdot18+9\cdot3+1=1294<1300.
+\]
+
+\noindent\textbf{Caso $z=1$.} Se tiene $a_1=j_1=0$ y
+\[
+ \mathcal B\le26B+8J+8\Delta+246.8\Delta+96.64s+9e+1 .
+\]
+Si $|R_1\cap R_2|\le t+e+4\Delta$, usamos $1,2$, de donde $26B+8J+8\Delta\le17A_\Sigma+8e+40\Delta$. En caso contrario $|R_1\cap R_3|\le t+e+4\Delta$ por el mismo recuento en $R_1$. Las dos opciones dan los límites respectivos
+\[
+ 34A_\Sigma-26a_3+8e+32\Delta,\qquad 34a_3+8e+40\Delta .
+\]
+Si $a_3>0.6A_\Sigma$ tomamos la primera, cuyo coeficiente en $A_\Sigma$ baja a $18.4$. En otro caso elegimos la mejor de las dos y usamos la media con pesos $34/60,26/60$. Se logra, además de $B\le0.6A_\Sigma$,
+\[
+ \mathcal B\le19.27 A_\Sigma+286.8\Delta+96.64s+17e+1
+ \le649\Delta+598s-33<650u_* .
+\]
+
+\noindent\textbf{Caso $z\ge2$.} Tomamos las dos primeras. Aquí $B=0$ y (13) da $J\le31.2\Delta+26.2s-2$, así que
+\[
+ \rho=R_0\le70.32\Delta+40.28s-4.
+\]
+Con $b_\circ\le4\Delta$ esto prueba (18).
+
+Renombramos definitivamente como $1,2$ las listas elegidas, conservando el índice 1. En particular $j_1=a_1\le J/2$ siempre. Anotemos
+\[
+ \rho<81.25u_*,\quad R_0-\rho\le B\le24.2u,\quad
+ J\le31.2u,\quad 4\rho+R_0<431u_* . \tag{19}
+\]
+
+\section{Intercambios con costes distintos}
+
+Pongamos $h=\lfloor t/2\rfloor$. La ventaja de las dos cotas de (14) es que la mayor solo hace falta en ciertas comparaciones. La condición numérica utilizada es
+\[
+ h>6\rho+2\theta_0+2C_1+e+1,\qquad \theta_0=C_2+b_\circ+e .
+\]
+El miembro derecho es $\mathcal B$, por lo que la condición se sigue de (18), $t\ge1300u_*$ y la integridad.
+
+En la primera dirección, para $I\subseteq X,\ J_0\subseteq Y$ del mismo tamaño, formamos
+\[
+ P_1=I+(Y\setminus J_0),\qquad Q_1=(X\setminus I)+J_0 .
+\]
+Una terminación $L_Z$ de la sección 5 da $D_Z=Z\setminus L_Z,\ G_Z=L_Z\setminus Z,\ d_Z=|D_Z|=|G_Z|$. En la segunda dirección usamos $I'\subseteq X,\ N\subseteq Z$ de igual tamaño, con $P_2=I'+(Z\setminus N), Q_2=(X\setminus I')+N$ y terminación $L_Y$, y definimos $D_Y,G_Y,d_Y$ análogamente. Llamamos coste de una parte al del soporte de la meta formada por ella y su terminación.
+
+\noindent\textbf{Comparaciones anidadas.} Si $I\subseteq I'$, al comparar $Q_1+L_Z$ con $P_2+L_Y$ por (6) y contar por separado en $X,Y,Z$ y su exterior, se obtiene
+\[
+ |J_0\cap D_Y|-|N\cap D_Z|+d_Z-|G_Z\cap G_Y|
+ \le\operatorname{coste}(Q_1)+\operatorname{coste}(P_2)+e .\tag{20}
+\]
+Cuando $I'\subseteq I$ tenemos la comparación recíproca, intercambiando $Y,Z$ y $N,J_0$, ahora con $Q_2,P_1$. Al comparar $P_2+L_Y$ con $S_1$ sale $d_Y\le |I'|+\theta_0$.
+
+\noindent\textbf{Dicotomía.} Para $|I|=b\le h$ consideremos cualquier terminación cuyo coste en $P_1$ sea a lo sumo $c_1$. Tomemos un segundo argumento en $Y$ disjunto de $J_0$, con el mismo $I$ y la misma garantía en $P_1$. Llamemos $D,D'$ a ambos defectos en $Z$, de tamaños $d_0,d_0'$. Para todo conjunto $N$ de tamaño $b$ en $Z$ empleamos una terminación de la dirección 2 con $I'=I$ y coste en $Q_2$ a lo sumo $c_2$. La comparación recíproca de (20) aplicada dos veces, con $x=d_Y$, da
+\[
+ |N\cap D|+|N\cap D'|
+ \le x+2\rho-(x-d_0)_+-(x-d_0')_+
+ \le\min(d_0,d_0')+2\rho .
+\]
+Tomamos $N$ conteniendo la unión de los defectos si cabe y dentro de ella en otro caso. Se deduce que ambos tamaños son a lo sumo $2\rho$ o ambos son al menos $b-2\rho$. Lo mismo vale en la segunda dirección, exigiendo allí coste reducido en $P_2$.
+
+\noindent\textbf{Intercambio a mitad de tamaño.} Siguiendo el cambio de argumento de D, tomemos cualquier terminación de la primera dirección con $|I|=h$ y coste reducido en $P_1$. Pongamos $k=2\rho+\theta_0+1$. Cambiamos $k$ puntos de $I$ por otros tantos de $X\setminus I$ para obtener $I_1$. Usamos la nueva partición con la descripción complementaria $X\setminus I_1,Y\setminus J_0$, pidiendo coste reducido en su primera parte. Sean $D,D'$ los dos defectos en $Z$.
+
+Si $|D\cap D'|\ge k$, tomamos $N$ de tamaño $k$ en esa intersección y $I'=I\setminus I_1$. Se cumple $I'\subseteq I$ e $I'\subseteq X\setminus I_1$. Elegimos una terminación con coste reducido en $Q_2$. La comparación recíproca de (20) fuerza a $J_0$ y a $Y\setminus J_0$ a contener cada uno al menos $k-\rho$ puntos de $D_Y$. Esto contradice $d_Y\le k+\theta_0$.
+
+Por otro lado, las dos segundas partes, $(X\setminus I)+J_0$ e $I_1+(Y\setminus J_0)$, se cortan en $k$ puntos. Por (6) las terminaciones se cortan en al menos $t-k-2C_1-e$. Luego $|D\setminus D'|\le k+2C_1+e$ y
+\[
+ |D|\le2k-1+2C_1+e<h-2\rho.
+\]
+Por la dicotomía, $d_Z\le2\rho$.
+
+Para un intercambio de la dirección 2 del mismo tamaño con coste reducido en $P_2$, elegimos una terminación de la primera dirección con igual primer argumento y coste reducido en $P_1$. La suma de los dos sentidos de (20) da $|G_Z\triangle G_Y|\le\rho+R_0$, por lo que $d_Y\le3\rho+R_0<h-2\rho$. Se aplica otra vez la dicotomía.
+
+\noindent\textbf{Tamaños intermedios.} Para $|I|=b<h$ y coste reducido en $P_1$ extendemos $I$ a un conjunto $I'$ de tamaño $h$ y escogemos $N$ del mismo tamaño minimizando $|N\cap D_Z|$. Usamos coste reducido en $P_2$. Por (20),
+\[
+ \min(d_Z,t-h)\le C_1+c_2+e+2\rho\le R_0+2\rho .
+\]
+Aquí $t-h>R_0+2\rho$ por (19). Si $b>4\rho+R_0$, la dicotomía da $d_Z\le2\rho$. La misma prueba funciona en la dirección opuesta. En conclusión, en ambas direcciones tenemos
+\[
+ 4\rho+R_0<b<t-4\rho-R_0
+ \quad\Longrightarrow\quad
+ \text{se puede conseguir un defecto de tamaño a lo sumo }2\rho .\tag{21}
+\]
+Si $b\le h$, esto vale para toda terminación con coste reducido en su primera parte. Si $b>h$, basta describir la partición con las partes invertidas.
+
+\section{Cuatro aristas y contradicción}
+
+Aplicamos el recuento final de D con las dos cotas de coste. Sea $b=\lfloor t/3\rfloor\ge433u_*>4\rho+R_0$. Escogemos $W\subseteq X\cap R_1\cap R_2$ de tamaño $b$ y dos subconjuntos $J_1,J_2$ de $Y$ de tamaño $b$ que contengan $Y\setminus R_1$ y no coincidan fuera de esos puntos. Es posible por (19).
+
+Completamos ambas particiones de la primera dirección con $I=W$ por el caso $P_1\subseteq R_1$ de la sección 5. En ambas hay una arista real y ambas metas reciben el coste reducido. Por (21) escogemos $N\subseteq Z$ de tamaño $b$ que contenga $Z\setminus R_2$ y los dos defectos recién obtenidos, ya que $j_2+4\rho<b$. Para esta elección y $I'=W$ completamos la segunda dirección por el mismo caso especial. De los dos conjuntos iniciales tomamos el que minimiza $|J_i\cap D_Y|$ y lo llamamos $J_0$. Esta intersección tiene tamaño a lo sumo $(d_Y+j_1)/2\le\rho+j_1/2$. Llamemos $H_1,H_2$ a las dos aristas reales retenidas. La comparación recíproca de (20), con $D_Z\subseteq N$, da
+\[
+ d_Z+d_Y-|G_Z\cap G_Y|\le2\rho+j_1/2 .\tag{22}
+\]
+Se tiene
+\[
+ |H_1\cap K|\ge2t-j_1-\Delta-d_Z,\qquad
+ |H_2\cap K|\ge2t-j_2-\Delta-d_Y .
+\]
+Ambas evitan $W$.
+
+\noindent\textbf{Tercera arista.} Sea $D$ una entrada de la última lista y pongamos
+\[
+ v=|(D\cap H_1\cap H_2)\setminus K|,\qquad
+ B_0=D\cap H_1\cap H_2\cap X,\qquad w_0=|B_0| .
+\]
+Por (13) todas las entradas cumplen $|(Y+Z)\setminus D|\le L_3\le2J+8\Delta+2s$. De (19), las cotas sobre $H_1$ y los puntos de $K\setminus U$ de la sección 4 sale $|H_1\setminus U|\le3t+250u_*$. El segundo momento fuera de $U$ en (4) es a lo sumo $3.01u$, ya que $x_3\le\Delta/2$. Por Cauchy--Schwarz existe una entrada con
+\[
+ v+w_0\le \sqrt{3.01u(3t+250u_*)}+74u
+ < b-R_0/2-\Delta-2\rho .\tag{23}
+\]
+En efecto, la raíz acota el solapamiento medio con $H_1$ fuera de $U$. En $U$ fuera de $Y+Z$ una entrada utiliza a lo sumo $w+L_3+2.5\Delta\le74u$ puntos. Para la desigualdad estricta ponemos $T=t/u_*\ge1300$. Basta $\sqrt{3.01(3T+250)}+74<T/3-218$, usando $b\ge t/3-2/3$, (19) y $R_0<(81.25+24.2)u_*$. Al dividir por $T$, el miembro izquierdo decrece y el derecho crece. En $1300$ la desigualdad se comprueba por cuadrados.
+
+\noindent\textbf{Cuarta arista.} Tomamos $F$ evitando $J_0+N+B_0$, los $v$ puntos comunes exteriores y $b-v-w_0$ puntos de $W$. Basta evitar $3b\le t$ puntos disjuntos. La intersección de las cuatro aristas es vacía, pues la parte común de las tres primeras dentro de $K$ queda en $J_0+N+B_0$.
+
+Usamos la dirección con $C=\min(C_1,C_2)\le R_0/2$, llamando $Y'$ a su segundo bloque y $Z'$ al restante. Escribamos $x,y,z'$ para los tamaños de las intersecciones de $F$ con $X,Y',Z'$. Por las exclusiones,
+\[
+ x\le t-b+v,\qquad y,z'\le t-b .
+\]
+Sea $l=\min(t-b,t-y)$, entre $b$ y $t-b$. Tomamos $l$ puntos de $X$ que cubran tantos aciertos de $F$ como sea posible y los cambiamos por $l$ puntos de $Y'$ ausentes de $F$. Por (21) existe una terminación con defecto a lo sumo $2\rho$. Aplicando (5) a la meta que contiene el bloque modificado,
+\[
+ t-C-\Delta\le (x-l)_++z'+2\rho .
+\]
+Por (23), $x>l$ y $l\ne t-b$ pues en ese último caso $x-l\le v$. Luego $l=t-y$ y
+\[
+ |F\cap K|\ge2t-C-\Delta-2\rho .\tag{24}
+\]
+
+\noindent\textbf{Exceso.} En $K\setminus W$ las dos primeras aristas conservan sus contribuciones en $K$, la tercera aporta al menos $2t-L_3+w_0$ y la última retiene (24) salvo a lo sumo $v+w_0$ puntos. La región tiene $3t-b$ puntos. Fuera de $K$ hay exceso al menos $|G_Z\cap G_Y|+v$ al contar primero las dos respuestas y después la tercera arista. Por (22) y el límite $5t+3s+\Delta$ sobre el exceso de esta cuaterna,
+\[
+ b\le4\rho+C+J+j_1/2+L_3+4\Delta+3s
+ \le4\rho+R_0/2+2.25J+d+12\Delta+5s .\tag{25}
+\]
+
+Finalmente, por (18),
+\[
+ 4\rho+R_0/2
+ <365.625u_*-\tfrac58(R_0-\rho)-\tfrac9{16}(e+1).
+\]
+Verificamos que (25) es incompatible con $b\ge433u_*$.
+
+\begin{itemize}
+\item Si $z\ge2$, usamos directamente $\rho=R_0\le70.32\Delta+40.28s$, $d\le J\le31.2\Delta+26.2s$ en (25). Sale $b\le429.84u$.
+\item Para $z\le1$ y $d=0$, por (9) y (13) se tiene $J\le22.11\Delta+26.2s$. Así $2.25J+12\Delta+5s\le64u$.
+\item Si $z=1$ y $d>0$, entonces $d\le J\le0.6 A_\Sigma+e+4\Delta\le16.666\Delta+16.52s$. Por tanto $2.25J+d+12\Delta+5s\le66.2u$.
+\item Si $z=0$ y $d>0$, usamos $d\le J\le B+e$, $R_0-\rho\ge B-2\Delta$ por (14) y $B\le A_\Sigma$. La cantidad adicional sobre $365.625u_*$ está acotada por
+\[
+ 2.625A_\Sigma +2.6875 e +13.25\Delta+5s-9/16
+ \le 60.95\Delta+73.91s-5 .
+\]
+\end{itemize}
+Para $s\ge2$ usamos $u_*\ge\Delta+2s$. Para $s=1,\Delta\ge1$ usamos $u_*=\Delta+1$. En ambos casos esta cantidad es menor que $67.375u_*$.
+
+En todos los casos se contradice $b\ge433u_*$. Por tanto $\tau>t$ implica $1300r>6501t$. Tomando $t=\tau-1$ cuando $\tau\ge2$ se obtiene la cota del teorema.
+\end{document}

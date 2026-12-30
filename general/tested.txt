@@ -1,0 +1,5 @@
+Potential vertices incl. repetitions 29
+Half exchange threshold for s=Delta=1 1294 <1300
+Padding and fitting profiles [123201, 64700]
+Nested exchanges 59496
+PASS 379032 exact arithmetic and finite geometry checks
