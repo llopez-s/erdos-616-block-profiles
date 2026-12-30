@@ -1,0 +1,15 @@
+four arcs, sorted entries, 1 <= block size <= 20: 49882
+two-copy comparisons on mesh 1/60: 207606
+potential and support estimates on mesh 1/60: 179939
+failures after deleting b(z) in the share estimate: 2643
+discrete transitions, block sizes 60 to 150: 1197384
+failures without the exceptional rounding term: 19414
+integer descent, n=100,200,300 (local inequality only): 441797
+signed deficits < 0: 3578 failures after deleting c: 162048
+large-block rounding tests with fixed seed: 3000
+ordinary rounding lost one or more units: 2640
+t=1, quadruples=1, least trace union=4, threshold=6
+t=2, quadruples=5985, least trace union=7, threshold=11
+t=3, quadruples=8214570, least trace union=10, threshold=16
+threshold arithmetic through t=100000: OK
+PASS
